@@ -96,6 +96,7 @@ class MappingConfig:
 class LoggingConfig:
     snapshot_padding: float
     snapshot_jpeg_quality: int
+    snapshot_min_gain: float
     commit_every_n_frames: int
     store_untracked: bool
     video_codecs: tuple[str, ...]
@@ -115,6 +116,7 @@ class DashboardConfig:
     map_center: tuple[float, float]
     map_zoom: int
     class_colors: dict[str, str]
+    level_colors: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -252,6 +254,7 @@ def load_config(path: str | Path | None = None, root: Path | None = None) -> Con
         logging_cfg = LoggingConfig(
             snapshot_padding=float(lg["snapshot_padding"]),
             snapshot_jpeg_quality=int(lg["snapshot_jpeg_quality"]),
+            snapshot_min_gain=float(lg["snapshot_min_gain"]),
             commit_every_n_frames=int(lg["commit_every_n_frames"]),
             store_untracked=bool(lg["store_untracked"]),
             video_codecs=tuple(str(c) for c in lg["video_codecs"]),
@@ -274,6 +277,7 @@ def load_config(path: str | Path | None = None, root: Path | None = None) -> Con
             map_center=(float(db["map_center"][0]), float(db["map_center"][1])),
             map_zoom=int(db["map_zoom"]),
             class_colors={str(k): str(v) for k, v in db["class_colors"].items()},
+            level_colors={str(k).upper(): str(v) for k, v in db["level_colors"].items()},
         )
 
         r = _section(raw, "report", ReportConfig)

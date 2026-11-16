@@ -1,0 +1,15 @@
+# Dashboard theme and settings (used when Streamlit is started from the project folder).
+
+[theme]
+base = "light"
+primaryColor = "#1c5cab"
+backgroundColor = "#f9f9f7"
+secondaryBackgroundColor = "#efeeea"
+textColor = "#0b0b0b"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false     # no usage statistics are sent to Streamlit
+
+[server]
+headless = true              # do not ask for an e-mail address on first start

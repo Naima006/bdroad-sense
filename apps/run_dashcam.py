@@ -114,6 +114,10 @@ def print_summary(summary: RunSummary, totals: dict | None, scripted: bool, db_p
     print(f"Database: {db_path}")
     print(f"  session {totals['session_id']} ({totals['status']}): {totals['rows_written']} detection rows, "
           f"{totals['snapshots_written']} snapshot pictures saved")
+    merge = totals.get("merge")
+    if merge:
+        print(f"  hazard map: {merge['observations']} tracked hazards with a position -> "
+              f"{merge['new_hazards']} new hazards, {merge['updated_hazards']} existing hazards seen again")
     if totals.get("distance_km") is not None:
         print(f"  distance driven during the video: {totals['distance_km']:.3f} km")
         missing = totals["frames_without_gps"]

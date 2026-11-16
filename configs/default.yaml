@@ -80,6 +80,7 @@ mapping:
 logging:
   snapshot_padding: 0.15        # extra margin around the box in the saved picture (fraction of box size)
   snapshot_jpeg_quality: 90
+  snapshot_min_gain: 0.05       # a track's picture is replaced only when confidence rises by at least this
   commit_every_n_frames: 30     # how often rows are written to disk
   store_untracked: false        # also store detections the tracker gave no ID (weak, one-frame boxes)
   video_codecs: [avc1, mp4v]    # tried in order when saving annotated video; avc1 (H.264) plays in the dashboard
@@ -98,11 +99,15 @@ display:
 dashboard:
   map_center: [24.8949, 91.8687]   # Sylhet city
   map_zoom: 13
-  class_colors:                    # marker colours on the map and in charts
-    D40_Pothole: "#d62728"
-    D20_Alligator_Crack: "#ff7f0e"
-    Other_Surface_Damage: "#1f77b4"
-    D00_Longitudinal_Crack: "#9467bd"
+  class_colors:                    # marker colours on the map and in charts (checked for colour-blind safety)
+    D00_Longitudinal_Crack: "#2a78d6"
+    D20_Alligator_Crack: "#eb6834"
+    D40_Pothole: "#1baf7a"
+    Other_Surface_Damage: "#eda100"
+  level_colors:                    # severity colours in charts and tables
+    LOW: "#fab219"
+    MEDIUM: "#ec835a"
+    HIGH: "#d03b3b"
 
 report:
   title: "Road Damage Survey Report"

@@ -1,0 +1,57 @@
+# Numbers shown on the dashboard's "Model card" page.
+#
+# RULES FOR EDITING THIS FILE
+# - Every number here must come from a notebook that recomputes it from raw files.
+# - Never type in a number that was not measured. Never round up.
+# - These are label VERSION 1 results, copied on 2026-11-17 from PROJECT_CONTEXT.md
+#   sections 3.4 and 3.5. Replace them with the version 2 tables
+#   (benchmark_table_v2.csv) when Experiments 1 and 2 are finished.
+
+updated: "2026-11-17"
+label_version: "v1"
+source: "PROJECT_CONTEXT.md sections 3.4 and 3.5 (verified results on label version 1)"
+
+training_summary: >
+  Two-stage transfer learning with Ultralytics YOLO: Stage 1 on RDD-2022 (India + Japan),
+  Stage 2 fine-tuning on BDRoad-Sense-Sylhet (1,000 close-up photos, boxes drawn by the team).
+  50 epochs, image size 640, batch 16, cosine schedule, automatic optimizer (AdamW).
+
+benchmark:
+  caption: "Stage 2, label version 1, single runs, one evaluation script for all models. mAP@0.5 over four classes."
+  columns: ["Model", "val mAP@0.5", "test (held-out) mAP@0.5", "Note"]
+  rows:
+    - ["YOLOv8s", 0.334, 0.376, ""]
+    - ["YOLO11s", 0.389, 0.371, ""]
+    - ["YOLO11s-P2", 0.398, 0.380, ""]
+    - ["YOLO26s", 0.416, 0.399, ""]
+    - ["YOLO11s-P2-CA", 0.355, 0.286, "Trained with oversampling and cls=1.2, so not comparable"]
+  notes:
+    - "Single runs. The same model and data gave validation mAP@0.5 from 0.36 to 0.46 across three seeds, so the differences in this table are inside the run-to-run noise."
+    - "No model has been shown to be better than plain YOLO11s."
+    - "The test set is held-out, not unseen: it was looked at during earlier design decisions."
+
+two_stage:
+  caption: "Two-stage versus COCO-only start, plain YOLO11s, seeds 0, 1, 2 (mean ± standard deviation)."
+  columns: ["Starting weights", "val mAP@0.5", "test (held-out) mAP@0.5"]
+  rows:
+    - ["COCO only", "0.336 ± 0.006", "0.280 ± 0.019"]
+    - ["RDD-2022, then Sylhet", "0.401 ± 0.049", "0.386 ± 0.024"]
+
+agreement:
+  caption: "Annotator agreement (F1, one-to-one box matching, same class, IoU at least 0.5), 60 validation images per round."
+  columns: ["Round", "Rimi vs Nahida (95% interval)", "Alligator", "Pothole", "Other"]
+  rows:
+    - ["1: before any rulebook", "0.566 (0.44–0.70)", 0.80, 0.44, 0.51]
+    - ["2: same images after a joint calibration session", "0.976", 0.97, 1.00, 0.95]
+    - ["3: with the rulebook, fresh images", "0.932 (0.87–0.98)", 1.00, 0.80, 1.00]
+  notes:
+    - "Round 2 is only a consensus check on images the team had discussed. Round 3 is the real test."
+    - "Both annotators attended the same calibration session; the gain is the effect of rulebook plus calibration together."
+
+limitations:
+  - "The detector was trained and tested on close-up, handheld photos looking down at the road. Its performance on forward-looking dashcam views is unknown and may be clearly lower."
+  - "The main error on validation is missed damage: about 55–66% of boxes are missed at confidence 0.25."
+  - "Label inconsistency limited label version 1. Whether models trained on version 2 score higher is not known yet."
+  - "Severity is a heuristic priority score (class, box size, closeness), not a measured depth or size."
+  - "Hazard positions are the vehicle's GPS position a few metres before the damage; phone GPS is accurate to several metres."
+  - "The alert pipeline, the map and the reports have been tested on generated video and a synthetic GPS track only. They are not yet validated on real Sylhet dashcam footage."

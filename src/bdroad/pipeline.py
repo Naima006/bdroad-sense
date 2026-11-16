@@ -284,7 +284,8 @@ class SessionRecorder:
             annotated_video_path=annotated_video_path,
             notes=notes,
         )
-        self._snapshot_dir = cfg.paths.snapshots_dir / f"session_{self.session_id:04d}"
+        # One folder per database and session, e.g. snapshots/bdroad/session_0003/
+        self._snapshot_dir = cfg.paths.snapshots_dir / store.path.stem / f"session_{self.session_id:04d}"
         self._snapshot_floor = min(cfg.alerts.min_confidence, cfg.mapping.min_confidence)
 
     # ---- per frame ----------------------------------------------------------------
@@ -335,7 +336,11 @@ class SessionRecorder:
                 continue
             snapshot = None
             if d.track_id is not None and d.confidence >= self._snapshot_floor:
-                if d.confidence > self._best_conf.get(d.track_id, 0.0) or (
+                # A new picture only when the confidence has clearly risen, to avoid
+                # rewriting the file on every frame.
+                first = d.track_id not in self._snapshot_of
+                gain = d.confidence - self._best_conf.get(d.track_id, 0.0)
+                if first or gain >= self.cfg.logging.snapshot_min_gain or (
                     d.track_id in alerted_now and d.track_id not in self._snapshot_of
                 ):
                     saved = self._save_snapshot(frame, item)
@@ -641,6 +646,12 @@ def run_session(
             recorder.finish(None, failed=True)
         raise
     totals = recorder.finish(summary) if recorder is not None else None
+    if totals is not None and store is not None:
+        # Module 3: collapse this session's tracks into observations and merge them
+        # into the hazards table (same class within mapping.merge_radius_m).
+        from .dedup import merge_session
+
+        totals["merge"] = merge_session(store, totals["session_id"], cfg)
     if totals is not None and gps is not None:
         totals["gps_start"] = to_iso_utc(gps.start)
         totals["gps_end"] = to_iso_utc(gps.end)
