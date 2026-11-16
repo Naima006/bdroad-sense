@@ -95,6 +95,8 @@ class LoggingConfig:
     snapshot_padding: float
     snapshot_jpeg_quality: int
     commit_every_n_frames: int
+    store_untracked: bool
+    video_codecs: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -247,6 +249,8 @@ def load_config(path: str | Path | None = None, root: Path | None = None) -> Con
             snapshot_padding=float(lg["snapshot_padding"]),
             snapshot_jpeg_quality=int(lg["snapshot_jpeg_quality"]),
             commit_every_n_frames=int(lg["commit_every_n_frames"]),
+            store_untracked=bool(lg["store_untracked"]),
+            video_codecs=tuple(str(c) for c in lg["video_codecs"]),
         )
 
         d = _section(raw, "display", DisplayConfig)
@@ -341,6 +345,10 @@ def _validate(cfg: Config) -> None:
     _check(0.0 < cfg.mapping.min_confidence < 1.0, "mapping.min_confidence must be between 0 and 1.")
     _check(cfg.logging.commit_every_n_frames >= 1, "logging.commit_every_n_frames must be 1 or more.")
     _check(1 <= cfg.logging.snapshot_jpeg_quality <= 100, "logging.snapshot_jpeg_quality must be 1 to 100.")
+    _check(
+        len(cfg.logging.video_codecs) > 0 and all(len(c) == 4 for c in cfg.logging.video_codecs),
+        "logging.video_codecs must list four-letter codec codes such as avc1 or mp4v.",
+    )
     for level in SEVERITY_LEVELS:
         _check(level in cfg.display.level_colors_bgr, f"display.level_colors_bgr has no colour for {level}.")
 

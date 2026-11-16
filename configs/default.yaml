@@ -77,6 +77,8 @@ logging:
   snapshot_padding: 0.15        # extra margin around the box in the saved picture (fraction of box size)
   snapshot_jpeg_quality: 90
   commit_every_n_frames: 30     # how often rows are written to disk
+  store_untracked: false        # also store detections the tracker gave no ID (weak, one-frame boxes)
+  video_codecs: [avc1, mp4v]    # tried in order when saving annotated video; avc1 (H.264) plays in the dashboard
 
 display:
   window_name: "BDRoad-Sense dashcam"
