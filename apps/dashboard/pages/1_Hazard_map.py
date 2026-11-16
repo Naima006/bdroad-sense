@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import base64
 import html
-import json
 
 import folium
 import pandas as pd
@@ -17,7 +16,7 @@ import streamlit as st
 from folium.plugins import HeatMap
 from streamlit_folium import st_folium
 
-from bdroad.report import short_label
+from bdroad.report import route_points, short_label
 from common import LEVELS, load_tables, setup_page, snapshot_file
 
 cfg, db_path = setup_page("Hazard map")
@@ -65,10 +64,8 @@ bounds: list[list[float]] = []
 
 if show_routes:
     for _, s in sessions.iterrows():
-        if not s["route_json"]:
-            continue
-        route = json.loads(s["route_json"])
-        if len(route) >= 2:
+        route = route_points(s["route_json"])
+        if route:
             folium.PolyLine(route, color="#52514e", weight=3, opacity=0.6,
                             tooltip=f"Session {s['id']}: {s['road_name']}").add_to(fmap)
             bounds += [route[0], route[-1]]
