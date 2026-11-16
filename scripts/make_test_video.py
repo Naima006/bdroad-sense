@@ -16,9 +16,8 @@ Examples (run from the project folder):
 from __future__ import annotations
 
 import argparse
-import dataclasses
+import json
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 import cv2
@@ -96,15 +95,24 @@ def main() -> int:
                            speed_mps=args.speed, seed=args.seed)
     drive.write_video(video_path, cfg.logging.video_codecs)
     gpx_path = drive.write_gpx(gpx_dir / f"{args.name}.gpx", start_utc, noise_m=args.gps_noise)
+    # A small note next to the video with the settings it was drawn from. The
+    # alert app's --scripted option reads it to know where the blobs are.
+    sidecar = video_path.with_suffix(".synthetic.json")
+    sidecar.write_text(json.dumps({
+        "what": "Settings of a GENERATED test video (not real footage).",
+        "width": drive.width, "height": drive.height, "fps": drive.fps, "duration_s": drive.duration_s,
+        "speed_mps": drive.speed_mps, "seed": drive.seed, "start_utc": to_iso_utc(start_utc),
+    }, indent=2), encoding="utf-8")
 
     print("GENERATED TEST DATA (not real footage, not an accuracy test)")
     print(f"  video: {video_path}  ({drive.n_frames} frames, {drive.width}x{drive.height}, {drive.fps:g} FPS)")
     print(f"  GPS:   {gpx_path}")
     print(f"  first frame time (UTC): {to_iso_utc(start_utc)}")
     print()
-    print("Run the alert app on it with:")
-    print(f'  python apps/run_dashcam.py --source "{video_path}" --gpx "{gpx_path}" '
-          f'--start-time {to_iso_utc(start_utc)} --road "Synthetic test road"')
+    print("Run the alert app on it with the real model (it will find little or nothing on a drawn road):")
+    print(f'  python apps/run_dashcam.py --source "{video_path}"')
+    print("Or with the scripted stand-in detector, to watch the alert logic work:")
+    print(f'  python apps/run_dashcam.py --source "{video_path}" --scripted')
     return 0
 
 

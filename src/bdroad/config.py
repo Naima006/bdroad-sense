@@ -60,6 +60,7 @@ class ZoneConfig:
 class SeverityConfig:
     class_weights: dict[str, float]
     size_weight: float
+    size_full_at: float
     proximity_weight: float
     medium_from: float
     high_from: float
@@ -103,6 +104,7 @@ class LoggingConfig:
 class DisplayConfig:
     window_name: str
     level_colors_bgr: dict[str, tuple[int, int, int]]
+    banner_color_bgr: tuple[int, int, int]
     outside_zone_color_bgr: tuple[int, int, int]
     zone_color_bgr: tuple[int, int, int]
 
@@ -217,6 +219,7 @@ def load_config(path: str | Path | None = None, root: Path | None = None) -> Con
         severity = SeverityConfig(
             class_weights={str(k): float(v) for k, v in s["class_weights"].items()},
             size_weight=float(s["size_weight"]),
+            size_full_at=float(s["size_full_at"]),
             proximity_weight=float(s["proximity_weight"]),
             medium_from=float(s["medium_from"]),
             high_from=float(s["high_from"]),
@@ -260,6 +263,7 @@ def load_config(path: str | Path | None = None, root: Path | None = None) -> Con
                 str(k).upper(): _color(v, f"display.level_colors_bgr.{k}")
                 for k, v in d["level_colors_bgr"].items()
             },
+            banner_color_bgr=_color(d["banner_color_bgr"], "display.banner_color_bgr"),
             outside_zone_color_bgr=_color(d["outside_zone_color_bgr"], "display.outside_zone_color_bgr"),
             zone_color_bgr=_color(d["zone_color_bgr"], "display.zone_color_bgr"),
         )
@@ -330,6 +334,7 @@ def _validate(cfg: Config) -> None:
         "severity.size_weight + severity.proximity_weight must add up to 1.",
     )
     _check(0.0 < s.medium_from < s.high_from <= 1.0, "severity needs 0 < medium_from < high_from <= 1.")
+    _check(0.0 < s.size_full_at <= 1.0, "severity.size_full_at must be above 0 and at most 1.")
 
     a = cfg.alerts
     _check(0.0 < a.min_confidence < 1.0, "alerts.min_confidence must be between 0 and 1.")

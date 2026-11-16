@@ -29,11 +29,16 @@ class Severity:
     proximity: float   # the proximity term, 0..1
 
 
-def size_term(x1: float, y1: float, x2: float, y2: float, zone: HazardZone) -> float:
+def size_term(x1: float, y1: float, x2: float, y2: float, zone: HazardZone, full_at: float = 1.0) -> float:
+    """Box area relative to the zone area, clipped to 0..1.
+
+    `full_at` is the fraction of the zone a box must cover for the term to reach 1
+    (severity.size_full_at in the config; 1.0 means plain box area / zone area).
+    """
     box_area = max(0.0, x2 - x1) * max(0.0, y2 - y1)
-    if zone.area <= 0:
+    if zone.area <= 0 or full_at <= 0:
         return 0.0
-    return min(1.0, box_area / zone.area)
+    return min(1.0, box_area / (full_at * zone.area))
 
 
 def level_for(score: float, cfg: SeverityConfig) -> str:
@@ -52,7 +57,7 @@ def compute_severity(
         raise KeyError(
             f"No severity weight for class '{class_name}'. Add it under severity.class_weights in the config."
         )
-    size = size_term(x1, y1, x2, y2, zone)
+    size = size_term(x1, y1, x2, y2, zone, cfg.size_full_at)
     proximity = zone.proximity(max(y1, y2))
     score = cfg.class_weights[class_name] * (cfg.size_weight * size + cfg.proximity_weight * proximity)
     score = max(0.0, min(1.0, score))

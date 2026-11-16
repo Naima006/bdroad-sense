@@ -95,8 +95,7 @@ def draw_banner(frame: np.ndarray, alert: Alert | None, cfg: DisplayConfig) -> N
     thickness = max(2, round(2 * s))
     (tw, th), baseline = cv2.getTextSize(text, FONT, scale, thickness)
     bar_h = th + baseline + round(24 * s)
-    color = cfg.level_colors_bgr.get(alert.level, (0, 0, 255))
-    cv2.rectangle(frame, (0, 0), (w, bar_h), color, -1)
+    cv2.rectangle(frame, (0, 0), (w, bar_h), cfg.banner_color_bgr, -1)
     cv2.putText(frame, text, ((w - tw) // 2, round(12 * s) + th), FONT, scale, WHITE, thickness, cv2.LINE_AA)
 
 

@@ -189,5 +189,13 @@ class Detector:
             tracker.reset()
 
     def warmup(self, width: int = 640, height: int = 360) -> None:
-        """Run once on a blank frame so the first real frame is not slow."""
-        self.detect(np.zeros((height, width, 3), dtype=np.uint8))
+        """Run twice on a blank frame so the first real frame is not slow.
+
+        The first call of a model takes seconds (memory is set up, the tracker is
+        created). Doing it here keeps that one-off cost out of the alert timing
+        and out of the speed measurements.
+        """
+        blank = np.zeros((height, width, 3), dtype=np.uint8)
+        self.track(blank)
+        self.track(blank)
+        self.reset_tracker()

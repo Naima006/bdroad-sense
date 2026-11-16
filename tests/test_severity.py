@@ -48,6 +48,19 @@ def test_far_small_pothole_is_low(cfg, zone):
     assert 0.0 < s.score < 0.33
 
 
+def test_size_full_at_rescales_the_size_term(cfg, zone):
+    import dataclasses
+
+    # A box covering 10% of the zone.
+    box = (0, 500, 500, 600)
+    assert size_term(*box, zone) == pytest.approx(0.10)
+    assert size_term(*box, zone, full_at=0.2) == pytest.approx(0.50)
+    assert size_term(*box, zone, full_at=0.05) == 1.0
+    tuned = dataclasses.replace(cfg.severity, size_full_at=0.2)
+    assert compute_severity("D40_Pothole", *box, zone, tuned).size == pytest.approx(0.50)
+    assert compute_severity("D40_Pothole", *box, zone, cfg.severity).size == pytest.approx(0.10)
+
+
 def test_level_boundaries(cfg):
     sev = cfg.severity
     assert level_for(0.0, sev) == "LOW"

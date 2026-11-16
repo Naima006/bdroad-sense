@@ -239,6 +239,29 @@ class SyntheticDrive:
         return path
 
 
+def sidecar_path(video_path: str | Path) -> Path:
+    """Where scripts/make_test_video.py notes the settings of a generated video."""
+    return Path(video_path).with_suffix(".synthetic.json")
+
+
+def drive_from_sidecar(video_path: str | Path) -> tuple[SyntheticDrive, str]:
+    """Rebuild the SyntheticDrive of a generated video. Returns (drive, start time text)."""
+    import json
+
+    path = sidecar_path(video_path)
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"{Path(video_path).name} is not a generated test video (no {path.name} next to it). "
+            f"The scripted detector only works on videos made by scripts/make_test_video.py."
+        )
+    info = json.loads(path.read_text(encoding="utf-8"))
+    drive = SyntheticDrive(
+        width=int(info["width"]), height=int(info["height"]), fps=float(info["fps"]),
+        duration_s=float(info["duration_s"]), speed_mps=float(info["speed_mps"]), seed=int(info["seed"]),
+    )
+    return drive, str(info["start_utc"])
+
+
 class ScriptedDetector:
     """Stands in for the real detector in software tests and in the dashboard demo.
 

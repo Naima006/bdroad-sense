@@ -47,7 +47,10 @@ severity:
     D20_Alligator_Crack: 0.6
     Other_Surface_Damage: 0.5
     D00_Longitudinal_Crack: 0.3
-  size_weight: 0.6        # size = box area / zone area, clipped to 0..1
+  size_weight: 0.6        # size = box area / (size_full_at * zone area), clipped to 0..1
+  size_full_at: 1.0       # the size term reaches 1 when a box covers this fraction of the zone.
+                          # 1.0 is the original design (box area / zone area). See USER_GUIDE.md:
+                          # with 1.0, real boxes are small compared with the zone, so HIGH is rare.
   proximity_weight: 0.4   # proximity = how low the box bottom sits in the zone, 0 far .. 1 near
   medium_from: 0.33       # score below this is LOW
   high_from: 0.66         # score below this is MEDIUM, otherwise HIGH
@@ -87,6 +90,7 @@ display:
     LOW: [80, 200, 80]
     MEDIUM: [0, 165, 255]
     HIGH: [0, 0, 255]
+  banner_color_bgr: [0, 0, 200]           # alert banner at the top of the frame
   outside_zone_color_bgr: [160, 160, 160]
   zone_color_bgr: [255, 200, 0]
 
