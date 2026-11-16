@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bdroad"
+version = "0.1.0"
+description = "BDRoad-Sense-Sylhet: dashcam hazard alerts, GPS hazard map and maintenance reports (thesis Modules 2 to 4)"
+requires-python = ">=3.10"
+dependencies = [
+    # PyTorch is installed separately first (CPU build), see README.md.
+    "ultralytics==8.4.211",   # same version as the training runs
+    "lap>=0.5.12",            # needed by the ByteTrack tracker
+    "opencv-python",
+    "numpy",
+    "pandas",
+    "gpxpy",
+    "tzdata",                 # time zones on Windows
+    "PyYAML",
+    "streamlit",
+    "streamlit-folium",
+    "folium",
+    "plotly",
+    "matplotlib",
+    "fpdf2",
+    "pygame",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+export = ["openvino>=2024.0.0", "onnx", "onnxruntime", "onnxslim"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "weights: needs the real weights file in weights/ (skipped when it is missing)",
+]

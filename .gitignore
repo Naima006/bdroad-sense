@@ -1,0 +1,30 @@
+# Virtual environment
+.venv/
+
+# Model weights and exported models (large, swapped by hand)
+weights/
+
+# Videos, GPS tracks, snapshots, databases, reports (private or generated)
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Ultralytics run folders
+runs/
+
+# Secrets must never be committed
+.env
+*.key
+secrets.toml
+
+# Editors and OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

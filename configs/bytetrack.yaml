@@ -1,0 +1,12 @@
+# ByteTrack tracker settings (a copy of the Ultralytics 8.4.211 defaults).
+# The tracker gives each damage a stable ID across frames. That ID is what makes
+# "one alert per pothole" and position logging possible.
+# These are starting values. Do not tune them on the two test roads.
+
+tracker_type: bytetrack
+track_high_thresh: 0.25   # detections at or above this confidence are matched first
+track_low_thresh: 0.1     # weaker detections can only continue an existing track
+new_track_thresh: 0.25    # a new track starts only from a detection at or above this
+track_buffer: 30          # frames a lost track is remembered before its ID is dropped
+match_thresh: 0.8         # how strictly boxes must line up to be the same object
+fuse_score: True          # use detection confidence when matching
