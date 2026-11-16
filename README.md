@@ -48,6 +48,28 @@ python -m pytest
 
 All tests should pass.
 
+## Quick start
+
+```powershell
+# 1. Try everything on generated test data (no real footage needed)
+python scripts/make_demo_data.py
+streamlit run apps/dashboard/Home.py          # choose "Demo database" in the sidebar
+
+# 2. Process a real drive (video + GPX track + time of the first frame)
+python apps/run_dashcam.py --source data/videos/airport_road.mp4 --gpx data/gpx/airport_road.gpx `
+    --start-time "2026-11-20 10:15:03" --road "Airport Road" --save-video
+
+# 3. Look at the results and export reports
+streamlit run apps/dashboard/Home.py
+python scripts/export_report.py
+
+# 4. Speed on this machine
+python scripts/export_model.py --format openvino
+python scripts/benchmark_fps.py               # writes docs/benchmark_fps.md
+```
+
+See `USER_GUIDE.md` for what each command does and what to expect.
+
 ## Folder layout
 
 ```

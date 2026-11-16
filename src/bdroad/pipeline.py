@@ -474,6 +474,7 @@ def run_video(
     recorder: Recorder | None = None,
     max_frames: int | None = None,
     progress_every: int = 0,
+    force_draw: bool = False,
 ) -> RunSummary:
     """Run the alert pipeline over a video file or camera.
 
@@ -528,7 +529,7 @@ def run_video(
             if any(a.play_sound for a in result.alerts):
                 beeper.play()
 
-            if display or writer is not None:
+            if display or writer is not None or force_draw:   # force_draw: benchmark the drawing without a window
                 t_draw = time.perf_counter()
                 recent.append(t_draw)
                 live_fps = (len(recent) - 1) / (recent[-1] - recent[0]) if len(recent) > 1 else 0.0
