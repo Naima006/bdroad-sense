@@ -7,6 +7,7 @@ paths:
   weights: weights/best.pt            # swap the model here (one-line change)
   tracker: configs/bytetrack.yaml     # tracker thresholds
   database: data/bdroad.sqlite        # shared by the alert app and the dashboard
+  demo_database: data/demo.sqlite     # generated test data only (scripted detector); never mixed with real surveys
   snapshots_dir: data/snapshots       # cropped pictures saved for alerts
   output_dir: data/output             # annotated videos, benchmark results
   reports_dir: data/reports           # CSV, GeoJSON and PDF exports

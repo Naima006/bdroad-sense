@@ -33,6 +33,7 @@ class PathsConfig:
     weights: Path
     tracker: Path
     database: Path
+    demo_database: Path
     snapshots_dir: Path
     output_dir: Path
     reports_dir: Path

@@ -20,6 +20,7 @@ def cfg(tmp_path: Path) -> Config:
     return base.with_overrides(
         paths={
             "database": tmp_path / "test.sqlite",
+            "demo_database": tmp_path / "demo.sqlite",
             "snapshots_dir": tmp_path / "snapshots",
             "output_dir": tmp_path / "output",
             "reports_dir": tmp_path / "reports",
