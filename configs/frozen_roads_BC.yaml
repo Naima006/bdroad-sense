@@ -1,0 +1,116 @@
+# BDRoad-Sense-Sylhet: every threshold and path lives in this file.
+# Relative paths are resolved from the project folder (the one holding this configs/ folder).
+# The values below are STARTING values. None of them has been tuned on real Sylhet
+# dashcam footage yet. Never tune them on the two test roads.
+
+paths:
+  #weights: weights/best.pt            # swap the model here (one-line change)
+  weights: weights/YOLO11s-P2_train-v2_seed2.pt   # chosen model: YOLO11s-P2, label v2, seed 2 (best validation mAP)
+  tracker: configs/bytetrack.yaml     # tracker thresholds
+  database: data/bdroad.sqlite        # shared by the alert app and the dashboard
+  demo_database: data/demo.sqlite     # generated test data only (scripted detector); never mixed with real surveys
+  snapshots_dir: data/snapshots       # cropped pictures saved for alerts
+  output_dir: data/output             # annotated videos, benchmark results
+  reports_dir: data/reports           # CSV, GeoJSON and PDF exports
+  model_card: docs/model_card.yaml    # verified numbers shown on the Model card page
+
+model:
+  # The loaded weights must contain exactly these class names in this order.
+  # This list is only used to CHECK the weights file. Names shown on screen and
+  # written to the database always come from the weights file itself.
+  expected_classes:
+    - D00_Longitudinal_Crack
+    - D20_Alligator_Crack
+    - D40_Pothole
+    - Other_Surface_Damage
+  #label_version: "v1"   # which Sylhet label version the weights were trained on (written to every session)
+  label_version: "v2"
+  imgsz: 640            # inference image size
+  conf: 0.10            # lowest confidence the detector passes to the tracker
+  iou: 0.7              # overlap threshold for removing duplicate boxes (NMS)
+  device: cpu           # "cpu", or "0" for the first NVIDIA GPU
+  half: false           # half precision, only useful on an NVIDIA GPU
+  detect_every: 1       # 1 = detect on every frame, 2 = every second frame (boxes are held in between)
+
+zone:
+  # Forward hazard zone: a trapezoid given as [x, y] fractions of the frame
+  # (0,0 = top-left corner, 1,1 = bottom-right corner).
+  # Order: bottom-left, top-left, top-right, bottom-right.
+  polygon:
+    - [0.10, 0.95]
+    - [0.38, 0.55]
+    - [0.62, 0.55]
+    - [0.90, 0.95]
+
+severity:
+  # Heuristic priority score, NOT a measured depth or size.
+  # score = class_weight * (size_weight * size + proximity_weight * proximity)
+  class_weights:
+    D40_Pothole: 1.0
+    D20_Alligator_Crack: 0.6
+    Other_Surface_Damage: 0.5
+    D00_Longitudinal_Crack: 0.3
+  size_weight: 0.6        # size = box area / (size_full_at * zone area), clipped to 0..1
+  size_full_at: 1.0       # the size term reaches 1 when a box covers this fraction of the zone.
+                          # 1.0 is the original design (box area / zone area). See USER_GUIDE.md:
+                          # with 1.0, real boxes are small compared with the zone, so HIGH is rare.
+  proximity_weight: 0.4   # proximity = how low the box bottom sits in the zone, 0 far .. 1 near
+  medium_from: 0.33       # score below this is LOW
+  high_from: 0.66         # score below this is MEDIUM, otherwise HIGH
+
+alerts:
+  min_confidence: 0.25    # alert confidence. Finalise on validation or non-test roads only.
+  persistence: 3          # consecutive detections in the zone before an alert fires
+  always_alert_classes:   # these classes alert at any severity level
+    - D40_Pothole
+  alert_levels:           # any class alerts at these levels
+    - HIGH
+  sound_enabled: true
+  sound_cooldown_s: 1.5   # minimum time between two alert sounds
+  beep_frequency_hz: 880
+  beep_duration_s: 0.35
+  banner_seconds: 2.0     # how long the on-screen alert banner stays visible
+
+gps:
+  timezone: Asia/Dhaka    # used when a start time is typed without a time zone
+  max_gap_s: 10.0         # no position is interpolated across a GPS gap longer than this
+
+mapping:
+  merge_radius_m: 10.0    # same-class observations closer than this become one hazard
+  min_confidence: 0.25    # a track needs at least this confidence once to appear on the map
+
+logging:
+  snapshot_padding: 0.15        # extra margin around the box in the saved picture (fraction of box size)
+  snapshot_jpeg_quality: 90
+  snapshot_min_gain: 0.05       # a track's picture is replaced only when confidence rises by at least this
+  commit_every_n_frames: 30     # how often rows are written to disk
+  store_untracked: false        # also store detections the tracker gave no ID (weak, one-frame boxes)
+  video_codecs: [avc1, mp4v]    # tried in order when saving annotated video; avc1 (H.264) plays in the dashboard
+
+display:
+  window_name: "BDRoad-Sense dashcam"
+  # Colours are Blue, Green, Red (OpenCV order).
+  level_colors_bgr:
+    LOW: [80, 200, 80]
+    MEDIUM: [0, 165, 255]
+    HIGH: [0, 0, 255]
+  banner_color_bgr: [0, 0, 200]           # alert banner at the top of the frame
+  outside_zone_color_bgr: [160, 160, 160]
+  zone_color_bgr: [255, 200, 0]
+
+dashboard:
+  map_center: [24.8949, 91.8687]   # Sylhet city
+  map_zoom: 13
+  class_colors:                    # marker colours on the map and in charts (checked for colour-blind safety)
+    D00_Longitudinal_Crack: "#2a78d6"
+    D20_Alligator_Crack: "#eb6834"
+    D40_Pothole: "#1baf7a"
+    Other_Surface_Damage: "#eda100"
+  level_colors:                    # severity colours in charts and tables
+    LOW: "#fab219"
+    MEDIUM: "#ec835a"
+    HIGH: "#d03b3b"
+
+report:
+  title: "Road Damage Survey Report"
+  organisation: "BDRoad-Sense-Sylhet, Metropolitan University, Sylhet"

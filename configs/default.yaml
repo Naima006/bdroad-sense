@@ -4,7 +4,8 @@
 # dashcam footage yet. Never tune them on the two test roads.
 
 paths:
-  weights: weights/best.pt            # swap the model here (one-line change)
+  #weights: weights/best.pt            # swap the model here (one-line change)
+  weights: weights/YOLO11s-P2_train-v2_seed2.pt   # chosen model: YOLO11s-P2, label v2, seed 2 (best validation mAP)
   tracker: configs/bytetrack.yaml     # tracker thresholds
   database: data/bdroad.sqlite        # shared by the alert app and the dashboard
   demo_database: data/demo.sqlite     # generated test data only (scripted detector); never mixed with real surveys
@@ -22,7 +23,8 @@ model:
     - D20_Alligator_Crack
     - D40_Pothole
     - Other_Surface_Damage
-  label_version: "v1"   # which Sylhet label version the weights were trained on (written to every session)
+  #label_version: "v1"   # which Sylhet label version the weights were trained on (written to every session)
+  label_version: "v2"
   imgsz: 640            # inference image size
   conf: 0.10            # lowest confidence the detector passes to the tracker
   iou: 0.7              # overlap threshold for removing duplicate boxes (NMS)

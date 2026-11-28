@@ -35,7 +35,8 @@ def test_default_config_loads():
 
 def test_relative_paths_resolve_from_project_folder():
     cfg = load_config()
-    assert cfg.paths.weights == PROJECT_ROOT / "weights" / "best.pt"
+    #assert cfg.paths.weights == PROJECT_ROOT / "weights" / "best.pt"
+    assert cfg.paths.weights == PROJECT_ROOT / "weights" / "YOLO11s-P2_train-v2_seed2.pt"
     assert cfg.paths.database.is_absolute()
 
 
