@@ -18,11 +18,13 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-import cv2
 import numpy as np
 
 from .detector import Detection
-from .render import open_video_writer
+
+# cv2 (and .render, which needs cv2) are imported inside the drawing methods, so that
+# importing this module for SCRIPTED_MODEL_NAME (bdroad.report, the dashboard) does not
+# need OpenCV. The online dashboard is installed without OpenCV.
 
 SCRIPTED_MODEL_NAME = "SCRIPTED TEST DETECTOR (not a real model)"
 METRES_PER_DEGREE = 111_195.0
@@ -144,6 +146,8 @@ class SyntheticDrive:
     # ---- drawing ------------------------------------------------------------------
 
     def _background(self) -> np.ndarray:
+        import cv2
+
         rng = np.random.default_rng(self.seed)
         h, w = self.height, self.width
         y_h = int(self.horizon * h)
@@ -159,6 +163,8 @@ class SyntheticDrive:
         return img
 
     def render_frame(self, frame_index: int, background: np.ndarray | None = None) -> np.ndarray:
+        import cv2
+
         img = (self._background() if background is None else background).copy()
         t = frame_index / self.fps
         travelled = self.vehicle_distance(t)
@@ -190,6 +196,8 @@ class SyntheticDrive:
     # ---- files --------------------------------------------------------------------
 
     def write_video(self, path: str | Path, codecs: tuple[str, ...] = ("mp4v",)) -> Path:
+        from .render import open_video_writer
+
         path = Path(path)
         writer, _ = open_video_writer(path, self.fps, self.width, self.height, codecs)
         background = self._background()

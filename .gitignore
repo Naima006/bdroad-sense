@@ -7,6 +7,20 @@ weights/
 # Videos, GPS tracks, snapshots, databases, reports (private or generated)
 data/
 
+# Online dashboard demo (scripts/export_demo_db.py): everything under deploy/ is committed,
+# except SQLite side files that appear only while a database is open.
+!deploy/
+!deploy/**
+deploy/**/*.sqlite-wal
+deploy/**/*.sqlite-shm
+deploy/**/*.sqlite-journal
+
+# Videos anywhere in the project, deploy/ included (large and private)
+*.mp4
+*.avi
+*.mov
+*.mkv
+
 # Python
 __pycache__/
 *.py[cod]

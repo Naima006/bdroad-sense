@@ -2,10 +2,18 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parents[3]
+for _p in (_ROOT / "src", _ROOT / "apps" / "dashboard"):   # works without "pip install" (online demo)
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
 import streamlit as st
 
 from bdroad.store import HAZARD_STATUSES, Store
-from common import load_tables, setup_page, snapshot_file
+from common import is_read_only, load_tables, setup_page, show_image
 
 cfg, db_path = setup_page("Hazard table")
 sessions, hazards = load_tables(db_path)
@@ -14,8 +22,13 @@ if hazards.empty:
     st.info("No hazards with a GPS position yet.")
     st.stop()
 
-st.caption("Click a column header to sort. Change the **Status** of a hazard, then press **Save status changes**. "
-           "A status is kept when new sessions are added.")
+read_only = is_read_only(db_path)
+if read_only:
+    st.caption("Click a column header to sort. Status editing is switched off in the online demo; "
+               "statuses are changed on the vehicle laptop.")
+else:
+    st.caption("Click a column header to sort. Change the **Status** of a hazard, then press **Save status changes**. "
+               "A status is kept when new sessions are added.")
 
 view = hazards.sort_values(["severity_rank", "n_observations"], ascending=False)[
     ["id", "label", "max_severity", "max_severity_score", "max_confidence", "n_observations", "n_sessions",
@@ -24,7 +37,7 @@ view = hazards.sort_values(["severity_rank", "n_observations"], ascending=False)
 
 edited = st.data_editor(
     view, hide_index=True, width="stretch", key="hazard_editor",
-    disabled=[c for c in view.columns if c != "status"],
+    disabled=list(view.columns) if read_only else [c for c in view.columns if c != "status"],
     column_config={
         "id": "Hazard", "label": "Class", "max_severity": "Severity",
         "max_severity_score": st.column_config.NumberColumn("Score", format="%.2f"),
@@ -38,7 +51,7 @@ edited = st.data_editor(
 )
 
 changed = edited[edited["status"] != view["status"]]
-if st.button("Save status changes", type="primary", disabled=changed.empty):
+if not read_only and st.button("Save status changes", type="primary", disabled=changed.empty):
     with Store(db_path) as store:
         for _, row in changed.iterrows():
             store.set_hazard_status(int(row["id"]), str(row["status"]))
@@ -54,10 +67,7 @@ chosen = st.selectbox("Hazard", view["id"].tolist(),
 row = hazards[hazards["id"] == chosen].iloc[0]
 left, right = st.columns([1, 2])
 with left:
-    picture = snapshot_file(cfg, row["snapshot_path"])
-    if picture is not None:
-        st.image(str(picture), caption="Snapshot from the best frame")
-    else:
+    if not show_image(cfg, row["snapshot_path"], caption="Snapshot from the best frame") and not row["snapshot_path"]:
         st.caption("No snapshot stored for this hazard.")
 with right:
     st.write(

@@ -4,19 +4,38 @@ The dashboard only READS the event store, apart from two deliberate edits:
 changing a hazard's status (Hazard table page) and deleting a session
 (Session review page). All numbers come from bdroad.report, the same code the
 exported reports use.
+
+Which database is shown:
+1. the file named by the environment variable BDROAD_DB, if set;
+2. otherwise paths.database from configs/default.yaml (the laptop, as before);
+3. if that file does not exist but deploy/bdroad_demo.sqlite does (the online
+   demo, made by scripts/export_demo_db.py), the demo copy. The demo copy is
+   opened through a temporary working copy and is read-only in the dashboard,
+   so the file in the repository never changes and visitors cannot edit it.
 """
 
 from __future__ import annotations
 
 import os
+import shutil
+import sys
+import tempfile
 from pathlib import Path
 
-import pandas as pd
-import streamlit as st
+_SRC = Path(__file__).resolve().parents[2] / "src"
+if str(_SRC) not in sys.path:      # bdroad works without "pip install" (online demo)
+    sys.path.insert(0, str(_SRC))
 
-from bdroad.config import Config, load_config
-from bdroad.report import has_scripted_data, hazards_frame, sessions_frame
-from bdroad.store import Store
+import pandas as pd  # noqa: E402
+import streamlit as st  # noqa: E402
+
+from bdroad.config import PROJECT_ROOT, Config, load_config  # noqa: E402
+from bdroad.report import has_scripted_data, hazards_frame, sessions_frame  # noqa: E402
+from bdroad.store import Store  # noqa: E402
+
+DEMO_DB = PROJECT_ROOT / "deploy" / "bdroad_demo.sqlite"
+DEMO_BANNER = "Recorded sessions - detection runs offline on the vehicle laptop"
+NOT_IN_DEMO = "not available in the online demo"
 
 LEVELS = ["LOW", "MEDIUM", "HIGH"]
 INK = "#0b0b0b"
@@ -29,13 +48,43 @@ def get_config() -> Config:
     return load_config(os.environ.get("BDROAD_CONFIG") or None)
 
 
+@st.cache_resource(show_spinner=False)
+def _demo_working_copy(source: str, stamp: float) -> str:
+    """Copy the committed demo database to a temporary folder and return the copy's path.
+
+    Opening a database (bdroad.store.Store) switches it to WAL mode and may add
+    -wal/-shm files; doing that on a temporary copy keeps the repository file unchanged.
+    """
+    folder = Path(tempfile.gettempdir()) / "bdroad_demo"
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / f"bdroad_demo_{int(stamp)}.sqlite"
+    if not target.exists():
+        shutil.copy2(source, target)
+    return str(target)
+
+
+def is_read_only(db_path: Path) -> bool:
+    """True when the page shows the online demo copy: no edits or deletions there."""
+    return st.session_state.get("_bdroad_demo_db") == str(db_path)
+
+
+def _choose_demo(cfg: Config) -> bool:
+    """True when the demo copy should be used (no survey database, demo copy present)."""
+    return not cfg.paths.database.exists() and DEMO_DB.is_file()
+
+
 def setup_page(title: str) -> tuple[Config, Path]:
     """Call first on every page. Returns the config and the chosen database file."""
     st.set_page_config(page_title=f"{title} | BDRoad-Sense", page_icon=":material/add_road:", layout="wide")
     cfg = get_config()
     st.sidebar.markdown("### BDRoad-Sense-Sylhet")
     forced = os.environ.get("BDROAD_DB")
-    if forced:
+    st.session_state.pop("_bdroad_demo_db", None)
+    if forced and Path(forced).resolve() == DEMO_DB.resolve() or not forced and _choose_demo(cfg):
+        db_path = Path(_demo_working_copy(str(DEMO_DB), DEMO_DB.stat().st_mtime if DEMO_DB.exists() else 0.0))
+        st.session_state["_bdroad_demo_db"] = str(db_path)
+        st.sidebar.caption("Database: recorded sessions (online demo copy, read-only)")
+    elif forced:
         db_path = Path(forced)
         st.sidebar.caption(f"Database: `{db_path.name}` (set by BDROAD_DB)")
     else:
@@ -56,6 +105,8 @@ def setup_page(title: str) -> tuple[Config, Path]:
         st.cache_data.clear()
         st.rerun()
     st.title(title)
+    if is_read_only(db_path):
+        st.info(DEMO_BANNER, icon=":material/cloud_done:")
     return cfg, db_path
 
 
@@ -98,10 +149,33 @@ def load_tables(db_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def snapshot_file(cfg: Config, relative: str | None) -> Path | None:
-    if not relative:
+    """The picture file, or None when there is none or it is missing.
+
+    Laptop databases store paths relative to paths.snapshots_dir; the online demo copy
+    stores them relative to the project folder (deploy/snapshots/...). Both are tried.
+    """
+    if not isinstance(relative, str) or not relative:
         return None
-    path = cfg.paths.snapshots_dir / relative
-    return path if path.is_file() else None
+    relative = relative.replace("\\", "/")
+    for path in (cfg.paths.snapshots_dir / relative, PROJECT_ROOT / relative):
+        if path.is_file():
+            return path
+    return None
+
+
+def show_image(cfg: Config, relative: str | None, caption: str | None = None) -> bool:
+    """Show a snapshot, or a short note when it is missing. Never raises."""
+    picture = snapshot_file(cfg, relative)
+    if picture is None:
+        if relative:
+            st.caption(f"Snapshot {NOT_IN_DEMO}.")
+        return False
+    try:
+        st.image(str(picture), caption=caption)
+        return True
+    except Exception:   # a damaged or unreadable picture must not stop the page
+        st.caption(f"Snapshot {NOT_IN_DEMO}.")
+        return False
 
 
 def plain_layout(fig, height: int = 340):
