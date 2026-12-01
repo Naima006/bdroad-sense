@@ -6,11 +6,19 @@ the notebooks. Nothing on this page is computed or estimated by the dashboard.
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parents[3]
+for _p in (_ROOT / "src", _ROOT / "apps" / "dashboard"):   # works without "pip install" (online demo)
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
 import pandas as pd
 import streamlit as st
 import yaml
 
-from common import load_tables, setup_page
+from common import NOT_IN_DEMO, is_read_only, load_tables, setup_page
 
 cfg, db_path = setup_page("Model card")
 
@@ -26,7 +34,10 @@ def show_table(block: dict) -> None:
 st.subheader("Weights configured for the alert app")
 weights = cfg.paths.weights
 st.write(f"`paths.weights` = `{weights}`")
-if not weights.exists():
+if not weights.exists() and is_read_only(db_path):
+    st.info(f"Model weights are {NOT_IN_DEMO}. Detection runs offline on the vehicle laptop; "
+            "the model that produced each session is listed below.")
+elif not weights.exists():
     st.error("This file does not exist. Put the model there or change `paths.weights` in `configs/default.yaml`.")
 elif st.button("Load the weights and check the classes"):
     try:

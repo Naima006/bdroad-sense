@@ -2,6 +2,14 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parents[3]
+for _p in (_ROOT / "src", _ROOT / "apps" / "dashboard"):   # works without "pip install" (online demo)
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
 from pathlib import Path
 
 import plotly.graph_objects as go
@@ -10,7 +18,7 @@ import streamlit as st
 from bdroad.dedup import rebuild_hazards
 from bdroad.report import detections_frame, short_label
 from bdroad.store import Store
-from common import load_tables, plain_layout, setup_page, snapshot_file
+from common import NOT_IN_DEMO, is_read_only, load_tables, plain_layout, setup_page, show_image
 
 cfg, db_path = setup_page("Session review")
 sessions, hazards = load_tables(db_path)
@@ -85,9 +93,8 @@ else:
         for i, (_, r) in enumerate(alerts.iterrows()):
             with cols[i % len(cols)]:
                 tracks = det[(det["track_id"] == r["track_id"]) & det["snapshot_path"].notna()]
-                picture = snapshot_file(cfg, tracks["snapshot_path"].iloc[-1]) if not tracks.empty else None
-                if picture is not None:
-                    st.image(str(picture))
+                if not tracks.empty:
+                    show_image(cfg, tracks["snapshot_path"].iloc[-1])
                 st.caption(f"t = {r['video_time_s']:.1f} s, {r['label']}, track #{int(r['track_id'])}, "
                            f"{r['severity_level'].capitalize()}, confidence {r['confidence']:.2f}")
 
@@ -99,19 +106,30 @@ else:
         )
 
 video = s["annotated_video_path"]
-if video and Path(video).is_file():
+video_file = Path(video) if isinstance(video, str) and video else None
+if video_file is not None and not video_file.is_absolute():
+    video_file = _ROOT / video_file
+if video_file is not None and video_file.is_file():
     st.subheader("Annotated video")
-    st.video(str(video))
+    try:
+        st.video(str(video_file))
+    except Exception:   # unreadable file: say so instead of stopping the page
+        st.caption(f"Annotated video {NOT_IN_DEMO}.")
+elif video_file is not None:
+    st.caption(f"Annotated video {NOT_IN_DEMO} (videos stay on the vehicle laptop).")
 else:
     st.caption("No annotated video was saved for this session (run the alert app with `--save-video`).")
 
-with st.expander("Delete this session"):
-    st.write("Removes the session and its detections, then rebuilds the hazard list. "
-             "Hazards that remain keep their ID and status. This cannot be undone.")
-    sure = st.checkbox(f"Yes, delete session {session_id}")
-    if st.button("Delete session", disabled=not sure):
-        with Store(db_path) as store:
-            store.delete_session(int(session_id))
-            rebuild_hazards(store, cfg)
-        st.cache_data.clear()
-        st.rerun()
+if is_read_only(db_path):
+    st.caption("Deleting sessions is switched off in the online demo.")
+else:
+    with st.expander("Delete this session"):
+        st.write("Removes the session and its detections, then rebuilds the hazard list. "
+                 "Hazards that remain keep their ID and status. This cannot be undone.")
+        sure = st.checkbox(f"Yes, delete session {session_id}")
+        if st.button("Delete session", disabled=not sure):
+            with Store(db_path) as store:
+                store.delete_session(int(session_id))
+                rebuild_hazards(store, cfg)
+            st.cache_data.clear()
+            st.rerun()

@@ -7,6 +7,14 @@ internet; without it the markers and routes are still drawn on a blank backgroun
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parents[3]
+for _p in (_ROOT / "src", _ROOT / "apps" / "dashboard"):   # works without "pip install" (online demo)
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
 import base64
 import html
 
@@ -17,7 +25,7 @@ from folium.plugins import HeatMap
 from streamlit_folium import st_folium
 
 from bdroad.report import route_points, short_label
-from common import LEVELS, load_tables, setup_page, snapshot_file
+from common import LEVELS, NOT_IN_DEMO, load_tables, setup_page, snapshot_file
 
 cfg, db_path = setup_page("Hazard map")
 sessions, hazards = load_tables(db_path)
@@ -76,8 +84,13 @@ for _, h in shown.iterrows():
     picture = snapshot_file(cfg, h["snapshot_path"])
     img = ""
     if picture is not None:
-        data = base64.b64encode(picture.read_bytes()).decode("ascii")
-        img = f'<img src="data:image/jpeg;base64,{data}" style="max-width:220px;max-height:160px;display:block;margin-bottom:6px">'
+        try:
+            data = base64.b64encode(picture.read_bytes()).decode("ascii")
+            img = f'<img src="data:image/jpeg;base64,{data}" style="max-width:220px;max-height:160px;display:block;margin-bottom:6px">'
+        except OSError:
+            picture = None
+    if picture is None and isinstance(h["snapshot_path"], str) and h["snapshot_path"]:
+        img = f"<i>Snapshot {NOT_IN_DEMO}.</i><br>"
     popup = (
         f"{img}<b>Hazard {h['id']}: {html.escape(h['label'])}</b><br>"
         f"Severity: {h['max_severity'].capitalize()} (score {h['max_severity_score']:.2f})<br>"

@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parents[3]
+for _p in (_ROOT / "src", _ROOT / "apps" / "dashboard"):   # works without "pip install" (online demo)
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
 import json
+import tempfile
 from datetime import datetime
 
 import plotly.graph_objects as go
@@ -18,7 +27,7 @@ from bdroad.report import (
     short_label,
 )
 from bdroad.store import Store
-from common import load_tables, plain_layout, setup_page
+from common import is_read_only, load_tables, plain_layout, setup_page
 
 cfg, db_path = setup_page("Maintenance reports")
 sessions, hazards = load_tables(db_path)
@@ -118,14 +127,22 @@ with c2:
                        file_name=f"hazards_{tag}_{stamp}.geojson", mime="application/geo+json", width="stretch")
     st.caption("Opens in QGIS and Google Earth.")
 with c3:
+    read_only = is_read_only(db_path)
     if st.button("Build PDF report", width="stretch"):
-        out = cfg.paths.reports_dir / f"report_{tag}_{stamp}.pdf"
-        with st.spinner("Building the PDF..."), Store(db_path) as store:
-            export_pdf(store, cfg, out, road=road)
-        st.session_state["pdf_path"] = str(out)
+        # Online demo: the PDF goes to a temporary folder, not into the repository.
+        reports_dir = Path(tempfile.gettempdir()) / "bdroad_demo_reports" if read_only else cfg.paths.reports_dir
+        out = reports_dir / f"report_{tag}_{stamp}.pdf"
+        try:
+            with st.spinner("Building the PDF..."), Store(db_path) as store:
+                export_pdf(store, cfg, out, road=road)
+            st.session_state["pdf_path"] = str(out)
+        except Exception as exc:   # shown to the user instead of a crash
+            st.session_state.pop("pdf_path", None)
+            st.error(f"The PDF could not be built: {exc}")
     pdf_path = st.session_state.get("pdf_path")
-    if pdf_path:
+    if pdf_path and Path(pdf_path).is_file():
         with open(pdf_path, "rb") as fh:
-            st.download_button("Download the PDF", fh.read(), file_name=pdf_path.replace("\\", "/").split("/")[-1],
+            st.download_button("Download the PDF", fh.read(), file_name=Path(pdf_path).name,
                                mime="application/pdf", width="stretch")
-        st.caption(f"Also saved to `{pdf_path}`.")
+        if not read_only:
+            st.caption(f"Also saved to `{pdf_path}`.")
