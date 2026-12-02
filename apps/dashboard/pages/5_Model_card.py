@@ -86,8 +86,8 @@ st.write(card["training_summary"])
 show_table(card["benchmark"])
 st.subheader("Does pre-training on RDD-2022 help?")
 show_table(card["two_stage"])
-st.subheader("Annotator agreement")
-show_table(card["agreement"])
+# st.subheader("Annotator agreement")
+# show_table(card["agreement"])
 
 st.subheader("Known limitations")
 for item in card["limitations"]:

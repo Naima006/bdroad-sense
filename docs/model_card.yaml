@@ -37,16 +37,16 @@ two_stage:
     - ["COCO only", "0.336 ± 0.006", "0.280 ± 0.019"]
     - ["RDD-2022, then Sylhet", "0.401 ± 0.049", "0.386 ± 0.024"]
 
-agreement:
-  caption: "Annotator agreement (F1, one-to-one box matching, same class, IoU at least 0.5), 60 validation images per round."
-  columns: ["Round", "Rimi vs Nahida (95% interval)", "Alligator", "Pothole", "Other"]
-  rows:
-    - ["1: before any rulebook", "0.566 (0.44–0.70)", 0.80, 0.44, 0.51]
-    - ["2: same images after a joint calibration session", "0.976", 0.97, 1.00, 0.95]
-    - ["3: with the rulebook, fresh images", "0.932 (0.87–0.98)", 1.00, 0.80, 1.00]
-  notes:
-    - "Round 2 is only a consensus check on images the team had discussed. Round 3 is the real test."
-    - "Both annotators attended the same calibration session; the gain is the effect of rulebook plus calibration together."
+# agreement:
+#   caption: "Annotator agreement (F1, one-to-one box matching, same class, IoU at least 0.5), 60 validation images per round."
+#   columns: ["Round", "Rimi vs Nahida (95% interval)", "Alligator", "Pothole", "Other"]
+#   rows:
+#     - ["1: before any rulebook", "0.566 (0.44–0.70)", 0.80, 0.44, 0.51]
+#     - ["2: same images after a joint calibration session", "0.976", 0.97, 1.00, 0.95]
+#     - ["3: with the rulebook, fresh images", "0.932 (0.87–0.98)", 1.00, 0.80, 1.00]
+#   notes:
+#     - "Round 2 is only a consensus check on images the team had discussed. Round 3 is the real test."
+#     - "Both annotators attended the same calibration session; the gain is the effect of rulebook plus calibration together."
 
 limitations:
   - "The detector was trained and tested on close-up, handheld photos looking down at the road. Its performance on forward-looking dashcam views is unknown and may be clearly lower."
