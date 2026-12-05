@@ -81,7 +81,7 @@ if not cfg.paths.model_card.is_file():
 card = yaml.safe_load(cfg.paths.model_card.read_text(encoding="utf-8"))
 
 st.subheader(f"Detector results (label version v2)")
-# st.caption(f"Source: {card['source']}. Last updated {card['updated']}.")
+st.caption(f"Source: Source: PROJECT_CONTEXT.md sections 3.4 and 3.5 (verified results on label version v2). Last updated {card['updated']}.")
 st.write(card["training_summary"])
 show_table(card["benchmark"])
 st.subheader("Does pre-training on RDD-2022 help?")
