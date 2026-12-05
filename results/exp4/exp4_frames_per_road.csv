@@ -1,0 +1,10 @@
+road,frames,frames with boxes,boxes,empty frames used in training
+A,90,3,3,4
+B,139,69,80,test only
+C,98,24,26,2
+D,41,1,1,2
+E,51,2,2,4
+F,40,1,1,2
+G,58,5,5,1
+H,60,9,9,2
+I,92,8,9,7

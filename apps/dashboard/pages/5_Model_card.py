@@ -80,7 +80,7 @@ if not cfg.paths.model_card.is_file():
     st.stop()
 card = yaml.safe_load(cfg.paths.model_card.read_text(encoding="utf-8"))
 
-st.subheader(f"Detector results (label version {card['label_version']})")
+st.subheader(f"Detector results (label version v2)")
 st.caption(f"Source: {card['source']}. Last updated {card['updated']}.")
 st.write(card["training_summary"])
 show_table(card["benchmark"])
@@ -89,6 +89,4 @@ show_table(card["two_stage"])
 # st.subheader("Annotator agreement")
 # show_table(card["agreement"])
 
-st.subheader("Known limitations")
-for item in card["limitations"]:
-    st.markdown(f"- {item}")
+

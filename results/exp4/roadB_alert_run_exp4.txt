@@ -1,0 +1,150 @@
+(.venv) D:\bdroad-sense>python apps/run_dashcam.py --source data/videos/20261126_130445.mp4 --gpx data/gpx/roadB.gpx --start-time "2026-11-26 13:04:45" --road "Road B Metropolitan-Shurmagate (test, retrained model)" --mode offline --no-display --save-video
+First frame time: 2026-11-26T07:04:45.000Z (UTC)
+Model:   yolo11s-p2 (YOLO11s-P2_train-v2frames_seed1.pt)
+Weights: D:\bdroad-sense\weights\YOLO11s-P2_train-v2frames_seed1.pt  (sha256 953f1371a304...)
+Classes: 0 D00_Longitudinal_Crack, 1 D20_Alligator_Crack, 2 D40_Pothole, 3 Other_Surface_Damage  (order checked)
+  frame 99/9934  5.7 FPS  alerts 0
+  frame 199/9934  5.9 FPS  alerts 0
+  frame 299/9934  6.1 FPS  alerts 0
+  frame 399/9934  5.7 FPS  alerts 0
+  frame 499/9934  5.5 FPS  alerts 0
+  frame 599/9934  5.5 FPS  alerts 0
+  frame 699/9934  5.3 FPS  alerts 0
+  frame 799/9934  5.3 FPS  alerts 0
+  frame 899/9934  5.3 FPS  alerts 0
+  frame 999/9934  5.3 FPS  alerts 0
+  frame 1099/9934  5.3 FPS  alerts 0
+  frame 1199/9934  5.4 FPS  alerts 0
+  frame 1299/9934  5.4 FPS  alerts 0
+  frame 1399/9934  5.4 FPS  alerts 1
+  frame 1499/9934  5.4 FPS  alerts 1
+  frame 1599/9934  5.4 FPS  alerts 1
+  frame 1699/9934  5.4 FPS  alerts 1
+  frame 1799/9934  5.4 FPS  alerts 1
+  frame 1899/9934  5.4 FPS  alerts 1
+  frame 1999/9934  5.5 FPS  alerts 1
+  frame 2099/9934  5.5 FPS  alerts 1
+  frame 2199/9934  5.4 FPS  alerts 1
+  frame 2299/9934  5.4 FPS  alerts 1
+  frame 2399/9934  5.4 FPS  alerts 1
+  frame 2499/9934  5.4 FPS  alerts 1
+  frame 2599/9934  5.4 FPS  alerts 1
+  frame 2699/9934  5.3 FPS  alerts 1
+  frame 2799/9934  5.4 FPS  alerts 1
+  frame 2899/9934  5.4 FPS  alerts 1
+  frame 2999/9934  5.4 FPS  alerts 1
+  frame 3099/9934  5.4 FPS  alerts 1
+  frame 3199/9934  5.4 FPS  alerts 1
+  frame 3299/9934  5.4 FPS  alerts 1
+  frame 3399/9934  5.4 FPS  alerts 1
+  frame 3499/9934  5.4 FPS  alerts 1
+  frame 3599/9934  5.4 FPS  alerts 1
+  frame 3699/9934  5.4 FPS  alerts 1
+  frame 3799/9934  5.4 FPS  alerts 1
+  frame 3899/9934  5.4 FPS  alerts 1
+  frame 3999/9934  5.4 FPS  alerts 1
+  frame 4099/9934  5.4 FPS  alerts 1
+  frame 4199/9934  5.4 FPS  alerts 1
+  frame 4299/9934  5.3 FPS  alerts 1
+  frame 4399/9934  5.3 FPS  alerts 1
+  frame 4499/9934  5.3 FPS  alerts 1
+  frame 4599/9934  5.3 FPS  alerts 1
+  frame 4699/9934  5.3 FPS  alerts 1
+  frame 4799/9934  5.3 FPS  alerts 1
+  frame 4899/9934  5.3 FPS  alerts 1
+  frame 4999/9934  5.3 FPS  alerts 1
+  frame 5099/9934  5.3 FPS  alerts 1
+  frame 5199/9934  5.3 FPS  alerts 1
+  frame 5299/9934  5.3 FPS  alerts 1
+  frame 5399/9934  5.2 FPS  alerts 1
+  frame 5499/9934  5.2 FPS  alerts 1
+  frame 5599/9934  5.2 FPS  alerts 1
+  frame 5699/9934  5.2 FPS  alerts 1
+  frame 5799/9934  5.2 FPS  alerts 1
+  frame 5899/9934  5.2 FPS  alerts 1
+  frame 5999/9934  5.2 FPS  alerts 1
+  frame 6099/9934  5.2 FPS  alerts 1
+  frame 6199/9934  5.2 FPS  alerts 1
+  frame 6299/9934  5.2 FPS  alerts 1
+  frame 6399/9934  5.2 FPS  alerts 1
+  frame 6499/9934  5.2 FPS  alerts 1
+  frame 6599/9934  5.2 FPS  alerts 1
+  frame 6699/9934  5.2 FPS  alerts 1
+  frame 6799/9934  5.2 FPS  alerts 1
+  frame 6899/9934  5.2 FPS  alerts 1
+  frame 6999/9934  5.2 FPS  alerts 1
+  frame 7099/9934  5.2 FPS  alerts 1
+  frame 7199/9934  5.2 FPS  alerts 1
+  frame 7299/9934  5.2 FPS  alerts 1
+  frame 7399/9934  5.2 FPS  alerts 1
+  frame 7499/9934  5.2 FPS  alerts 1
+  frame 7599/9934  5.2 FPS  alerts 1
+  frame 7699/9934  5.2 FPS  alerts 1
+  frame 7799/9934  5.2 FPS  alerts 1
+  frame 7899/9934  5.2 FPS  alerts 1
+  frame 7999/9934  5.2 FPS  alerts 1
+  frame 8099/9934  5.2 FPS  alerts 1
+  frame 8199/9934  5.2 FPS  alerts 1
+  frame 8299/9934  5.2 FPS  alerts 1
+  frame 8399/9934  5.2 FPS  alerts 1
+  frame 8499/9934  5.2 FPS  alerts 1
+  frame 8599/9934  5.2 FPS  alerts 1
+  frame 8699/9934  5.1 FPS  alerts 1
+  frame 8799/9934  5.1 FPS  alerts 1
+  frame 8899/9934  5.1 FPS  alerts 1
+  frame 8999/9934  5.1 FPS  alerts 1
+  frame 9099/9934  5.1 FPS  alerts 1
+  frame 9199/9934  5.1 FPS  alerts 1
+  frame 9299/9934  5.1 FPS  alerts 1
+  frame 9399/9934  5.1 FPS  alerts 1
+  frame 9499/9934  5.1 FPS  alerts 1
+  frame 9599/9934  5.0 FPS  alerts 1
+  frame 9699/9934  5.0 FPS  alerts 1
+  frame 9799/9934  5.0 FPS  alerts 1
+  frame 9899/9934  5.0 FPS  alerts 1
+
+Source: 20261126_130445.mp4  1920x1080  29.9953 FPS  mode=offline
+Frames processed: 9934 of 9934
+Speed: 5.0 frames per second end to end on this machine
+Average time per processed frame (ms): read 7.7, inference 184.6, tracking 2.6, logic 0.1, record 0.2, draw 0.5, write 2.9
+Alerts: 1
+  t= 44.34s  track #133  D40_Pothole  LOW  confidence 0.79
+Annotated video (avc1): D:\bdroad-sense\data\output\20261126_130445_alerts.mp4
+Database: D:\bdroad-sense\data\bdroad.sqlite
+  session 4 (finished): 190 detection rows, 77 snapshot pictures saved
+  hazard map: 48 tracked hazards with a position -> 15 new hazards, 22 existing hazards seen again
+  distance driven during the video: 2.458 km
+  WARNING: 810 of 9934 frames had no GPS position.
+           GPS track covers 2026-11-26T07:04:46.000Z to 2026-11-26T07:10:20.000Z (UTC).
+           If nearly all frames are missing, the start time or its time zone is probably wrong.
+
+(.venv) D:\bdroad-sense>python scripts/score_alerts.py --sheet "data/hazards/Road B.csv" --road "Road B Metropolitan-Shurmagate (test, retrained model)"
+Session 4: Road B Metropolitan-Shurmagate (test, retrained model) | model yolo11s-p2 (YOLO11s-P2_train-v2frames_seed1.pt) | weights sha256 953f1371a304
+Hazards in sheet: 18 (10 potholes) | alerts: 1 | window: 5 s before to 1 s after the hazard time
+  Alert recall, all hazards:      1/18 = 6%
+  Alert recall, potholes:         1/10 = 10%
+  Alert recall, 'sure' hazards:   1/13 = 8%
+  Alerts that hit a hazard:       1/1 = 100% precision
+  Duplicate alerts:               0
+  False alarms:                   0
+    B-01     0:35 Pothole  large   sure    MISS
+    B-02     0:36 Pothole  medium  sure    MISS
+    B-03     0:40 Other    small   unsure  MISS
+    B-04     0:41 Pothole  large   sure    MISS
+    B-05     0:44 Pothole  small   sure    HIT  alert at   44.3s (D40_Pothole, LOW, conf 0.79)
+    B-06     1:51 Other    large   sure    MISS
+    B-07     3:29 Pothole  small   sure    MISS
+    B-08     3:35 Pothole  medium  sure    MISS
+    B-09     3:36 Other    large   unsure  MISS
+    B-10     3:37 Pothole  small   sure    MISS
+    B-11     3:41 Other    medium  unsure  MISS
+    B-12     3:50 Pothole  medium  sure    MISS
+    B-13     4:18 Pothole  small   sure    MISS
+    B-14     4:48 Pothole  medium  sure    MISS
+    B-15     4:51 Other    large   sure    MISS
+    B-16     5:12 Other    medium  unsure  MISS
+    B-17     5:18 Other    large   sure    MISS
+    B-18     5:26 Other    medium  unsure  MISS
+Saved data\hazards\Road B_scored.csv
+
+(.venv) D:\bdroad-sense>ren "data\hazards\Road B_scored.csv" "Road B_scored_exp4.csv"

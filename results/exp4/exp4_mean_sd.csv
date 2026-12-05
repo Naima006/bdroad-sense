@@ -1,0 +1,7 @@
+eval_set,model,mAP50 mean,mAP50 std,mAP50-95 mean,mAP50-95 std,AP50_D40 mean,AP50_D40 std,pothole_recall@.25 mean,pothole_recall@.25 std,pothole_precision@.25 mean,pothole_precision@.25 std,false_alarms@.25 mean,false_alarms@.25 std
+roadB_frames,Exp4: photos + frames,0.37,0.025,0.186,0.013,0.511,0.048,0.37,0.064,0.8,0.2,25.667,11.846
+roadB_frames,baseline: photos only,0.273,0.025,0.127,0.02,0.472,0.05,0.407,0.064,0.739,0.067,27.333,7.506
+test_v4_paved90,Exp4: photos + frames,0.4,0.049,0.195,0.019,0.391,0.042,0.389,0.096,0.173,0.048,46.333,9.609
+test_v4_paved90,baseline: photos only,0.428,0.067,0.217,0.025,0.464,0.265,0.556,0.255,0.231,0.089,51.0,2.0
+val_v2,Exp4: photos + frames,0.501,0.021,0.264,0.008,0.553,0.036,0.398,0.049,0.528,0.093,99.0,23.302
+val_v2,baseline: photos only,0.501,0.033,0.267,0.029,0.53,0.052,0.441,0.037,0.402,0.062,109.0,2.646

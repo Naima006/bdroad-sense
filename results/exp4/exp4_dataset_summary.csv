@@ -1,0 +1,10 @@
+item,count
+training photos (same as baseline),676
+"training frames with boxes (roads A, C, D-I)",53
+empty training frames available,477
+"empty training frames used (random, seed 0)",24
+TOTAL training images,753
+empty share: baseline 0.309 -> Exp 4 0.309,233
+validation photos (same as baseline),186
+road B test frames (never trained on),139
+test photos (test_v4_paved90),90
